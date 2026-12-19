@@ -17,13 +17,14 @@
   },
   "engines": {
     "homebridge": "^1.8.0 || ^2.0.0",
-    "node": "^18.20.4 || ^20.16.0 || ^22.5.1"
+    "node": "^18.20.4 || ^20.16.0 || ^22.5.1 || ^24.0.0"
   },
   "main": "dist/index.js",
   "scripts": {
     "lint": "eslint src/**.ts --max-warnings=30",
     "watch": "npm run build && npm link && nodemon",
     "build": "rimraf ./dist && tsc",
+    "test:smoke": "node test/node-compat-smoke.cjs",
     "prepublishOnly": "npm run lint && npm run build"
   },
   "keywords": [

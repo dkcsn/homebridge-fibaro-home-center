@@ -1,29 +1,26 @@
-# This workflow lints and compiles the project.
+name: Lint, compile and smoke test
 
-name: Lint and compile
-
-# By default, the workflow only runs when a pull_request's
-# activity type is opened, synchronize, or reopened.
-# See https://docs.github.com/en/actions/learn-github-actions/events-that-trigger-workflows#pull_request
 on: pull_request
 
 jobs:
-  lint:
+  verify:
     runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        node-version: ['20.x', '22.x', '24.x']
     steps:
-    - uses: actions/checkout@v4
-    - uses: actions/setup-node@v3
-      with:
-        node-version: '20.x'
-    - run: npm ci
-    - run: npm run lint
-
-  compile:
-    runs-on: ubuntu-latest
-    steps:
-    - uses: actions/checkout@v4
-    - uses: actions/setup-node@v3
-      with:
-        node-version: '20.x'
-    - run: npm ci
-    - run: npm run build
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node-version }}
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run build
+      - run: npm run test:smoke
+      - run: npm install --prefix /tmp/homebridge-v2 --ignore-scripts --no-save homebridge@2.5.1
+        if: matrix.node-version != '20.x'
+      - run: npm run test:smoke
+        if: matrix.node-version != '20.x'
+        env:
+          HAP_MODULE_PATH: /tmp/homebridge-v2/node_modules/@homebridge/hap-nodejs
